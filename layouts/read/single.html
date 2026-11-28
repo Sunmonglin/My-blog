@@ -1,0 +1,99 @@
+{{- define "main" }}
+<article class="post-content md-content">
+  <h1 id="txt-title" class="txt-title"></h1>
+  <div id="txt-view">加载中...</div>
+</article>
+
+<hr class="comment-divider">
+
+<div class="comment-section">
+  <h3>// 留下你的思想印记</h3>
+  <div class="giscus" style="margin-top:20px;"></div>
+</div>
+
+<script src="https://giscus.app/client.js"
+    data-repo="sunmonglin/my-blog"
+    data-repo-id="R_kgDOT6yAuQ"
+    data-category="Announcements"
+    data-category-id="DIC_kwDOT6yAuc4DDj8C"
+    data-mapping="pathname"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="dark"
+    data-lang="zh-CN"
+    crossorigin="anonymous"
+    async>
+  </script>
+
+<script>
+(function () {
+  var el = document.getElementById('txt-view');
+  var titleEl = document.getElementById('txt-title');
+  var params = new URLSearchParams(window.location.search);
+  var file = params.get('file') || '';
+  if (!file) { el.textContent = '没有指定文件。'; return; }
+  fetch('/txt/' + encodeURIComponent(file))
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then(function (text) {
+      var blocks = text.split(/\n\s*\n/);
+      var first = (blocks[0] || '').trim();
+      var title = first.split('\n')[0].trim();
+      var remaining = first.split('\n').slice(1).join('\n').trim();
+      if (title) {
+        titleEl.textContent = title;
+        document.title = title + ' - 杜日安的博客';
+      } else {
+        titleEl.textContent = decodeURIComponent(file);
+        document.title = decodeURIComponent(file) + ' - 杜日安的博客';
+      }
+      var body = [];
+      if (remaining) body.push(remaining);
+      for (var i = 1; i < blocks.length; i++) body.push(blocks[i].trim());
+      el.innerHTML = body.map(function (block) {
+        var lines = block.split('\n');
+        if (lines.length === 1 && /^>\s?/.test(lines[0])) {
+          return '<blockquote>' + escapeHtml(lines[0].replace(/^>\s?/, '')) + '</blockquote>';
+        }
+        return '<p>' + escapeHtml(block).replace(/\n/g, '<br>') + '</p>';
+      }).join('');
+    })
+    .catch(function () { el.textContent = '文件加载失败，请检查文件名。'; });
+
+  function escapeHtml(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+})();
+
+function getGiscusTheme() {
+  return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+}
+function setGiscusTheme() {
+  var iframes = document.querySelectorAll("iframe.giscus-frame, .giscus iframe");
+  iframes.forEach(function(iframe) {
+    iframe.contentWindow.postMessage(
+      { giscus: { setConfig: { theme: getGiscusTheme() } } },
+      "https://giscus.app"
+    );
+  });
+}
+var giscusLoaded = false;
+var bodyObserver = new MutationObserver(function() {
+  var iframe = document.querySelector(".giscus-frame") || document.querySelector("iframe[src*='giscus']");
+  if (iframe && !giscusLoaded) {
+    giscusLoaded = true;
+    iframe.addEventListener("load", setGiscusTheme);
+    bodyObserver.disconnect();
+  }
+});
+bodyObserver.observe(document.body, { childList: true, subtree: true });
+var themeObserver = new MutationObserver(setGiscusTheme);
+themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+themeObserver.observe(document.body, { attributes: true, attributeFilter: ["data-theme"] });
+window.addEventListener("message", function(e) {
+  if (e.origin !== "https://giscus.app") return;
+  if (e.data && e.data.giscus) setGiscusTheme();
+});
+</script>
+{{- end }}

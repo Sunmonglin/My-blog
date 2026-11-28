@@ -1,0 +1,49 @@
+baseURL = 'https://sunmonglin.pages.dev/'
+locale = 'zh-cn'
+defaultContentLanguage = 'zh-cn'
+title = '杜日安的博客'
+theme = 'PaperMod'
+
+[params]
+  author = "杜日安"
+  description = "When a man cannot choose, he ceases to be a man"
+  defaultTheme = "light"
+  disableThemeToggle = false
+  ShowReadingTime = true
+  ShowShareButtons = true
+  ShowPostNavLinks = true
+  ShowBreadCrumbs = true
+  ShowCodeCopyButtons = true
+  ShowToc = true
+  TocOpen = false
+  ShowWordCount = true
+  ShowRssButtonInSectionTermList = false
+  UseHugoToc = true
+  mainSections = ["社会观察", "精神自省"]
+
+  [params.assets]
+    favicon = "/favicon.ico"
+
+  [params.label]
+    text = "杜日安的博客"
+
+  [[params.socialIcons]]
+    name = "email"
+    url = "mailto:sunmonglin@gmail.com"
+
+[markup]
+  [markup.goldmark]
+    [markup.goldmark.renderer]
+      unsafe = true
+
+[taxonomies]
+  tag = "tags"
+  category = "categories"
+
+[sitemap]
+  changefreq = "daily"
+  filename = "sitemap.xml"
+  priority = 0.5
+
+[outputs]
+  home = ["HTML", "RSS", "JSON"]
